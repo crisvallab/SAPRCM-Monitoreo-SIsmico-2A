@@ -1,12 +1,12 @@
-# SAPRCM-Monitoreo-Sísmico Unidad: V2A
+# SAPRCM-Monitoreo-Sísmico y Meteorologico Unidad: V2A
 Mapa de sismos recientes ocurridos recientemente en el mundo 
 
 Nota: Servidor en desarrollo,  la cedé principal es Mexico
 
-No activa Alerta Simica
+No activa Alerta Símica ni Alertas meteorologicas
 Puede tener errores
 Se basa de datos oficiales
-No se muestran todos los sismos
+No se muestran todos los sismos ni avisos 
 
 Esta versión es de pruebas
 La Versión Oficial se publicara próximamente 
