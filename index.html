@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SismoMet MX — Monitoreo Sísmico y Meteorológico</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <title>SismoMet MX</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     :root {
       --bg: #0d0b14;
@@ -17,58 +15,26 @@
       --muted: #a79fc2;
       --accent: #a855f7;
       --accent-2: #7c3aed;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --orange: #f97316;
-      --red: #ef4444;
-      --cyan: #06b6d4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     header {
-      background: rgba(22, 18, 36, 0.95);
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      backdrop-filter: blur(8px);
-    }
-    .header-inner {
-      max-width: 1400px;
-      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
-    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
-    .controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 8px;
     }
+    header h1 { font-size: 1.15rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .badge {
       font-size: 0.75rem;
       padding: 4px 10px;
@@ -77,47 +43,240 @@
       border: 1px solid var(--border);
       color: var(--muted);
     }
-    .badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
-    .badge.warn { color: #fde047; border-color: rgba(234, 179, 8, 0.4); }
-    button, select, input {
-      font-family: inherit;
+    button, select {
+      font: inherit;
       font-size: 0.85rem;
       color: var(--text);
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 12px;
-      outline: none;
+      cursor: pointer;
     }
-    button { cursor: pointer; transition: 0.15s ease; }
-    button:hover { border-color: var(--accent); background: #261e3d; }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      border: none;
-      font-weight: 600;
+    button.primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); border: none; font-weight: 600; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; max-width: 1300px; margin: 0 auto; }
+    .tab-btn.active { background: var(--accent-2); border-color: var(--accent); color: #fff; }
+    main { max-width: 1300px; margin: 12px auto 24px; padding: 0 16px; display: grid; gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    #map { width: 100%; height: 420px; border-radius: 8px; border: 1px solid var(--border); background: #141022; }
+    .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--card-2); color: var(--muted); position: sticky; top: 0; }
+    .mag { display: inline-block; min-width: 40px; text-align: center; padding: 2px 6px; border-radius: 6px; font-weight: 700; color: #fff; }
+    .meteo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .meteo-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .hidden { display: none !important; }
+    .error-box { background: #3b1322; border: 1px solid #ef4444; color: #fecaca; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SismoMet MX</h1>
+      <span style="font-size:0.75rem;color:var(--muted);">Sismos y Meteorología en Tiempo Real</span>
+    </div>
+    <div class="controls">
+      <span id="status" class="badge">Iniciando...</span>
+      <select id="period">
+        <option value="all_day" selected>24h</option>
+        <option value="all_week">7 días</option>
+        <option value="all_month">30 días</option>
+      </select>
+      <button id="btnRefresh" class="primary">Actualizar</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="mx">Solo México</button>
+    <button class="tab-btn" data-tab="global">Internacional</button>
+    <button class="tab-btn" data-tab="meteo">Meteorología</button>
+  </nav>
+
+  <main>
+    <div id="errBox" class="error-box hidden"></div>
+
+    <section class="kpis">
+      <div class="kpi"><div class="label">Sismos</div><div class="val" id="kTotal">0</div></div>
+      <div class="kpi"><div class="label">Mag. Máxima</div><div class="val" id="kMax">--</div></div>
+      <div class="kpi"><div class="label">Prof. Promedio</div><div class="val" id="kDepth">--</div></div>
+      <div class="kpi"><div class="label">Alertas Meteo</div><div class="val" id="kAlerts">0</div></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <strong>Mapa</strong>
+        <div style="display:flex;gap:10px;font-size:0.8rem;color:var(--muted);">
+          <label><input type="checkbox" id="chkQuakes" checked /> Sismos</label>
+          <label><input type="checkbox" id="chkRadar" checked /> Radar</label>
+          <label><input type="checkbox" id="chkMeteo" checked /> Meteo</label>
+        </div>
+      </div>
+      <div id="map"></div>
+    </section>
+
+    <section id="secQuakes" class="card">
+      <strong style="display:block;margin-bottom:8px;">Reporte de Sismos</strong>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Mag.</th><th>Ubicación</th><th>Prof. (km)</th><th>Fecha</th><th>Fuente</th></tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="secMeteo" class="card hidden">
+      <strong style="display:block;margin-bottom:8px;">Condiciones Meteorológicas (Open-Meteo)</strong>
+      <div id="meteoGrid" class="meteo-grid"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    const errBox = document.getElementById("errBox");
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
     }
-    button.primary:hover { opacity: 0.92; }
-    .tabs {
-      max-width: 1400px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+
+    const st = {
+      tab: "mx",
+      mx: [],
+      global: [],
+      meteo: [],
+      map: null,
+      qLayer: null,
+      mLayer: null,
+      rLayer: null
+    };
+
+    const CITIES = [
+      { name: "Minatitlán, Ver.", lat: 17.997, lon: -94.553 },
+      { name: "CDMX", lat: 19.432, lon: -99.133 },
+      { name: "Acapulco, Gro.", lat: 16.853, lon: -99.823 },
+      { name: "Oaxaca, Oax.", lat: 17.073, lon: -96.726 },
+      { name: "Guadalajara, Jal.", lat: 20.659, lon: -103.349 },
+      { name: "Monterrey, N.L.", lat: 25.686, lon: -100.316 },
+      { name: "Tuxtla Gtz., Chis.", lat: 16.752, lon: -93.116 },
+      { name: "Veracruz, Ver.", lat: 19.173, lon: -96.134 },
+      { name: "Mérida, Yuc.", lat: 20.967, lon: -89.592 },
+      { name: "Tijuana, B.C.", lat: 32.514, lon: -117.038 }
+    ];
+
+    function magColor(m) {
+      if (m >= 6) return "#ef4444";
+      if (m >= 5) return "#f97316";
+      if (m >= 4) return "#eab308";
+      if (m >= 3) return "#a855f7";
+      return "#06b6d4";
     }
-    .tab-btn {
-      padding: 8px 16px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-weight: 600;
+
+    function isMexico(q) {
+      const p = (q.place || "").toLowerCase();
+      const no = [", ca", "california", ", nv", "nevada", ", az", "arizona", ", nm", "new mexico", ", tx", "texas", "guatemala", "belize", "el salvador", "honduras"];
+      if (no.some(w => p.includes(w))) return false;
+      if (q.lat < 14.3 || q.lat > 32.72 || q.lon < -118.6 || q.lon > -86.6) return false;
+      if (q.lon < -114.7 && q.lat > 32.55) return false;
+      if (q.lon >= -114.7 && q.lon < -111.0 && q.lat > 32.45 - (q.lon + 114.7) * 0.25) return false;
+      if (q.lon >= -111.0 && q.lon < -108.2 && q.lat > 31.34) return false;
+      if (q.lon >= -108.2 && q.lon < -106.5 && q.lat > 31.78) return false;
+      if (q.lon >= -106.5 && q.lon < -103.0 && q.lat > 31.78 - (q.lon + 106.5) * 0.8) return false;
+      if (q.lon >= -103.0 && q.lon < -97.0 && q.lat > 29.8 - (q.lon + 103.0) * 0.65) return false;
+      if (q.lat < 15.0 && q.lon > -92.2) return false;
+      return true;
     }
-    .tab-btn.active {
-      background: var(--accent-2);
-      border-color: var(--accent);
-      color: #fff;
+
+    function fmtTime(t) {
+      return new Date(t).toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     }
-    main {
-      max-width: 1400px;
-      margin: 14px auto 32px;
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        showErr("No se pudo cargar Leaflet. Revisa tu conexión a internet.");
+        return;
+      }
+      st.map = L.map("map").setView([22.5, -101.5], 5);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }).addTo(st.map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }).addTo(st.map);
+      st.qLayer = L.layerGroup().addTo(st.map);
+      st.mLayer = L.layerGroup().addTo(st.map);
+      loadRadar();
+    }
+
+    async function loadRadar() {
+      try {
+        const r = await fetch("https://api.rainviewer.com/public/weather-maps.json");
+        if (!r.ok) return;
+        const d = await r.json();
+        const frames = d?.radar?.past || [];
+        if (!frames.length) return;
+        const last = frames[frames.length - 1];
+        if (st.rLayer && st.map.hasLayer(st.rLayer)) st.map.removeLayer(st.rLayer);
+        st.rLayer = L.tileLayer(`${d.host}${last.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0.55 });
+        if (document.getElementById("chkRadar").checked) st.rLayer.addTo(st.map);
+      } catch {}
+    }
+
+    async function loadQuakes() {
+      const period = document.getElementById("period").value;
+      const r = await fetch(`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${period}.geojson`);
+      if (!r.ok) throw new Error("Error USGS HTTP " + r.status);
+      const d = await r.json();
+      st.global = (d.features || []).map(f => ({
+        mag: Number(f.properties.mag || 0),
+        place: f.properties.place || "Sin ubicación",
+        time: f.properties.time || Date.now(),
+        depth: Number(f.geometry?.coordinates?.[2] || 0),
+        lon: Number(f.geometry?.coordinates?.[0] || 0),
+        lat: Number(f.geometry?.coordinates?.[1] || 0),
+        source: "USGS"
+      }));
+      st.mx = st.global.filter(isMexico);
+      render();
+    }
+
+    async function loadMeteo() {
+      const out = [];
+      for (const c of CITIES) {
+        try {
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&timezone=auto`);
+          if (!r.ok) continue;
+          const d = await r.json();
+          const cur = d.current || {};
+          const alert = (cur.wind_speed_10m || 0) >= 35 || (cur.precipitation || 0) >= 5 || [95, 96, 99].includes(cur.weather_code);
+          out.push({ ...c, temp: cur.temperature_2m ?? "--", hum: cur.relative_humidity_2m ?? "--", rain: cur.precipitation ?? 0, wind: cur.wind_speed_10m ?? 0, alert });
+        } catch {}
+      }
+      st.meteo = out;
+      renderMeteo();
+    }
+
+    function render() {
+      const list = st.tab === "global" ? st.global : st.mx;
+      document.getElementById("status").textContent = st.tab === "global" ? `Global (${st.global.length})` : `México (${st.mx.length})`;
+      document.getElementById("kTotal").textContent = list.length;
+      if (list.length) {
+        const max = list.reduce((a, b) => b.mag > a.mag ? b : a, list[0]);
+        const avg = list.reduce((s, x) => s + x.depth, 0) / list.length;
+        document.getElementById("kMax").textContent = "M " + max.mag.toFixed(1);
+        document.getElementById("kDepth").textContent = avg.toFixed(1) + " km";
+      } else {
+        document.getElementById("kMax").textContent = "--";
+        document.getElementById("kDepth").textContent = "--";
+      }
+      document.getElementById("tbody").innerHTML = list.length
+        ? list.slice(0, 120).map(q => `<tr><td><span class="mag" style="background:${magColor(q.mag)}">${q.mag.toFixed(1)}</span></td><td>${q.place}</td><td>${q.depth.toFixed(1)}</td><td>${fmtTime(q.time)}</td><td>${q.source}</td></tr>`).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin sismos registrados.</td></tr>`;
+
+      if (st.qLayer) {
+        st.qLayer.clearLayers();
+        if (document.getElementById("chkQuakes").checked) {
+          list.slice(
