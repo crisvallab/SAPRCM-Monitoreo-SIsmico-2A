@@ -17,3 +17,10 @@ Grupo SAPRCM by CRISVAL
 Si alguien ve esto:
 
 Gracias por usar nuestro servicio o por lo mínimo echarle un vistazo. Este proyecto es para el bien de México y buscamos expandir a otras zonas. Cuando iniciamos en 2017 solo retrasmitíamos la señal SASMEX, ahora tenemos unos cuantos sensores. Este proyecto empezó por 2 mejores amigos de 7 años y 1 desarrollador de software. Gracias por todo. Actualmente usamos IA para la mejora visual, pero no para la Alerta Símica ni otro aviso de emergencia. Gracias por su confianza. ATT: CRISVAL
+
+Versión beta: 2.2
+
+
+
+SAPRCM by CRISVAL
+
